@@ -1,0 +1,348 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  customer
+  employee
+  admin
+}
+
+enum OrderStatus {
+  ordered
+  processing
+  cad
+  shipped
+  picture_process
+  down_payment
+  delivered
+  completed
+  cancelled
+  refunded
+}
+
+enum RepairStatus {
+  received
+  shipped
+  in_repair
+  shipped_back
+  delivered
+  cancelled
+}
+
+enum QuotationStatus {
+  draft
+  sent
+  approved
+  rejected
+  converted
+}
+
+enum InquiryStatus {
+  new
+  contacted
+  in_progress
+  completed
+  cancelled
+}
+
+model User {
+  id              Int               @id @default(autoincrement())
+  email           String?           @unique
+  password        String?
+  name            String
+  role            Role              @default(customer)
+  orders          Order[]
+  governorate     String?
+  area            String?
+  block           String?
+  street          String?
+  house           String?
+  floor           String?
+  apartment       String?
+  addressDetails  String?
+  country         String?
+  phone           String?
+  birthday        DateTime?
+  abandonedCart   AbandonedCart?
+  bespokeInquiries BespokeInquiry[]
+  activityLogs    ActivityLog[]
+  verified        Boolean           @default(false)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+}
+
+model Category {
+  id             Int      @id @default(autoincrement())
+  name           String
+  slug           String   @unique
+  image          String?
+  position       Int      @default(0)
+  hiddenFromPage Boolean  @default(false)
+  hiddenFromNav  Boolean  @default(false)
+  createdAt      DateTime @default(now())
+}
+
+model Collection {
+  id             Int      @id @default(autoincrement())
+  name           String
+  slug           String   @unique
+  image          String?
+  position       Int      @default(0)
+  hiddenFromPage Boolean  @default(false)
+  hiddenFromNav  Boolean  @default(false)
+  createdAt      DateTime @default(now())
+}
+
+model Product {
+  id               Int         @id @default(autoincrement())
+  slug             String      @unique
+  name             String
+  sku              String?
+  stock            Int         @default(0)
+  price            Float
+  cost             Float?
+  currency         String      @default("KD")
+  priceFrom        Boolean     @default(false)
+  badge            String?
+  collectionName   String?
+  collectionSlug   String?
+  categoryName     String
+  categorySlug     String
+  images           String[]
+  shortDescription String      @default("")
+  description      String
+  weight           Float?
+  carats           Float?
+  specs            Json        @default("{}")
+  variants         Json        @default("[]")
+  addons           Json        @default("[]")
+  deliveryTime     String
+  notesLabel       String?
+  notes            String?
+  hidden           Boolean     @default(false)
+  isCustomizable   Boolean     @default(false)
+  customizeType    String?
+  isEnameled       Boolean     @default(false)
+  requiresPhoto    Boolean     @default(false)
+  hasGoldColor     Boolean     @default(false)
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  orderItems       OrderItem[]
+}
+
+model Order {
+  id                Int         @id @default(autoincrement())
+  orderNumber       String      @unique
+  invoiceNumber     String?     @unique
+  status            OrderStatus @default(processing)
+  customerName      String
+  customerPhone     String?
+  customerEmail     String?
+  notes             String?
+  total             Float
+  voucherCode       String?
+  voucherDiscount   Float?
+  items             OrderItem[]
+  source            String      @default("pos")
+  userId            Int?
+  user              User?       @relation(fields: [userId], references: [id])
+  deliveryAddress   Json?
+  paymentId         String?
+  paymentMethod     String?
+  priceEdited       Boolean     @default(false)
+  giftMessage       String?
+  downPaymentAmount Float?
+  amountReceived    Float?
+  referencePhoto    String?
+  disclaimer        String?
+  goldColor         String?
+  repairJobs        RepairJob[]
+  invoices          Invoice[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+model OrderItem {
+  id           Int      @id @default(autoincrement())
+  orderId      Int
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId    Int?
+  product      Product? @relation(fields: [productId], references: [id])
+  productName  String
+  description  String?
+  price        Float
+  quantity     Int
+  weight       Float?
+  carats       Float?
+  goldColor    String?
+  itemDiscount Float?   @default(0)
+  cost         Float?
+  addons       Json?
+  imageUrl     String?
+}
+
+model RepairJob {
+  id          Int          @id @default(autoincrement())
+  jobNumber   String       @unique
+  orderId     Int
+  order       Order        @relation(fields: [orderId], references: [id])
+  itemName    String
+  repairValue Float        @default(0)
+  notes       String?
+  disclaimer  String?
+  imageUrl    String?
+  status      RepairStatus @default(received)
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+model Invoice {
+  id            Int           @id @default(autoincrement())
+  invoiceNumber String        @unique
+  customerName  String
+  customerPhone String?
+  customerEmail String?
+  address       Json?
+  notes         String?
+  total         Float
+  discount      Float         @default(0)
+  paymentMethod String?
+  orderId       Int?
+  order         Order?        @relation(fields: [orderId], references: [id])
+  items         InvoiceItem[]
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+}
+
+model InvoiceItem {
+  id          Int     @id @default(autoincrement())
+  invoiceId   Int
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  price       Float
+  quantity    Int     @default(1)
+  weight      Float?
+  carats      Float?
+  imageUrl    String?
+}
+
+model Quotation {
+  id              Int             @id @default(autoincrement())
+  quotationNumber String          @unique
+  status          QuotationStatus @default(draft)
+  customerName    String
+  customerPhone   String?
+  customerEmail   String?
+  notes           String?
+  total           Float
+  discount        Float           @default(0)
+  discountType    String?
+  orderId         Int?
+  inquiryId       Int?
+  items           QuotationItem[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+}
+
+model QuotationItem {
+  id          Int       @id @default(autoincrement())
+  quotationId Int
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  price       Float
+  quantity    Int       @default(1)
+  weight      Float?
+  carats      Float?
+  imageUrl    String?
+}
+
+model BespokeInquiry {
+  id             Int           @id @default(autoincrement())
+  referenceImage String?
+  budget         String
+  goldColor      String?
+  preferredTime  String
+  name           String
+  phone          String
+  email          String?
+  notes          String?
+  userId         Int?
+  user           User?         @relation(fields: [userId], references: [id])
+  status         InquiryStatus @default(new)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Voucher {
+  id             Int       @id @default(autoincrement())
+  code           String    @unique
+  type           String
+  value          Float
+  expiresAt      DateTime?
+  usedAt         DateTime?
+  usedByEmail    String?
+  orderId        Int?
+  recipientEmail String?
+  senderName     String?
+  message        String?
+  createdAt      DateTime  @default(now())
+}
+
+model AbandonedCart {
+  id               Int      @id @default(autoincrement())
+  userId           Int      @unique
+  email            String
+  name             String
+  cartJson         Json
+  scheduledEmailId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ContactMessage {
+  id        Int      @id @default(autoincrement())
+  firstName String
+  lastName  String   @default("")
+  email     String   @default("")
+  phone     String?
+  message   String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model NewsletterSubscriber {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  createdAt DateTime @default(now())
+}
+
+model SiteSettings {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model ActivityLog {
+  id          Int      @id @default(autoincrement())
+  action      String
+  entityType  String
+  entityId    Int?
+  entityLabel String?
+  userId      Int?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  meta        Json?
+  createdAt   DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([createdAt(sort: Desc)])
+}

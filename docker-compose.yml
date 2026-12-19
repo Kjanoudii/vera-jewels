@@ -1,0 +1,61 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_BASE_URL: "${NEXT_PUBLIC_BASE_URL:-http://localhost:3000}"
+        NEXT_PUBLIC_MEDIA_URL: "${NEXT_PUBLIC_MEDIA_URL:-http://localhost:9000/vera-jewels}"
+    container_name: vera_app
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: "${DATABASE_URL}"
+      JWT_SECRET: "${JWT_SECRET}"
+      NEXT_PUBLIC_BASE_URL: "${NEXT_PUBLIC_BASE_URL:-http://localhost:3000}"
+      MINIO_ENDPOINT: "${MINIO_ENDPOINT:-http://minio:9000}"
+      MINIO_ACCESS_KEY: "${MINIO_ACCESS_KEY}"
+      MINIO_SECRET_KEY: "${MINIO_SECRET_KEY}"
+      MINIO_BUCKET: "${MINIO_BUCKET:-vera-jewels}"
+      MINIO_PUBLIC_URL: "${MINIO_PUBLIC_URL:-http://localhost:9000/vera-jewels}"
+      NEXT_PUBLIC_MEDIA_URL: "${NEXT_PUBLIC_MEDIA_URL:-http://localhost:9000/vera-jewels}"
+      UPAYMENTS_API_KEY: "${UPAYMENTS_API_KEY}"
+      UPAYMENTS_SECRET_KEY: "${UPAYMENTS_SECRET_KEY}"
+      UPAYMENTS_BASE_URL: "${UPAYMENTS_BASE_URL:-https://sandboxapi.upayments.com}"
+      RESEND_API_KEY: "${RESEND_API_KEY}"
+      RESEND_FROM_EMAIL: "${RESEND_FROM_EMAIL:-hello@verajewels.com}"
+      CRON_SECRET: "${CRON_SECRET}"
+    depends_on:
+      - postgres
+      - minio
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16
+    container_name: vera_db
+    environment:
+      POSTGRES_DB: "${POSTGRES_DB:-verajewels}"
+      POSTGRES_USER: "${POSTGRES_USER:-vera}"
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:-changeme}"
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  minio:
+    image: minio/minio
+    container_name: vera_minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: "${MINIO_ACCESS_KEY:-minioadmin}"
+      MINIO_ROOT_PASSWORD: "${MINIO_SECRET_KEY:-minioadmin}"
+    volumes:
+      - minio_data:/data
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  minio_data:
