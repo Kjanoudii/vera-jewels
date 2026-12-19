@@ -3,10 +3,6 @@ import React from "react";
 import path from "path";
 import sharp from "sharp";
 
-Font.register({
-  family: "DMSans",
-  src: path.join(process.cwd(), "public/fonts/DMSans-Regular.ttf"),
-});
 
 const logoFile = path.join(process.cwd(), "src/images/home-page/logo.png");
 
@@ -81,7 +77,7 @@ function QuotationDoc({ quotation, items, imageSrcs, logoSrc }) {
 
   return (
     <Document>
-      <Page size="A4" style={{ backgroundColor: "#fff", paddingBottom: 0, fontFamily: "DMSans", fontSize: 10, color: "#2d2d2d", flexDirection: "column" }}>
+      <Page size="A4" style={{ backgroundColor: "#fff", paddingBottom: 0, fontFamily: "Helvetica", fontSize: 10, color: "#2d2d2d", flexDirection: "column" }}>
 
         <View style={{ backgroundColor: BEIGE, paddingHorizontal: 32, paddingTop: 24, paddingBottom: 20 }}>
           <Image src={logoSrc} style={{ width: 160, height: 34, objectFit: "contain", objectPositionX: 0, objectPositionY: 0 }} />

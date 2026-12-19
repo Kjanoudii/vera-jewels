@@ -4,13 +4,6 @@ import path from "path";
 import sharp from "sharp";
 
 Font.register({
-  family: "DMSans",
-  fonts: [
-    { src: path.join(process.cwd(), "public/fonts/DMSans-Regular.ttf") },
-  ],
-});
-
-Font.register({
   family: "Cairo",
   src: path.join(process.cwd(), "public/fonts/static/Cairo-Regular.ttf"),
 });
@@ -129,7 +122,7 @@ function InvoiceDoc({ order, items, imageSrcs, logoSrc, isRepair, disclaimer }) 
         style={{
           backgroundColor: "#fff",
           paddingBottom: 0,
-          fontFamily: "DMSans",
+          fontFamily: "Helvetica",
           fontSize: 10,
           color: "#2d2d2d",
           flexDirection: "column",
