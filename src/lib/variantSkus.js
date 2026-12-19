@@ -2,9 +2,11 @@ import prisma from "@/lib/db";
 
 export function extractVariantSkus(variants) {
   if (!variants) return [];
+  // New format: { groups, combinations }
   if (!Array.isArray(variants) && variants.combinations) {
     return variants.combinations.map((c) => c.sku?.trim()).filter(Boolean);
   }
+  // Old format: [{ name, choices }]
   return variants
     .flatMap((v) => v.choices || [])
     .map((c) => (typeof c === "string" ? null : c.sku?.trim()))

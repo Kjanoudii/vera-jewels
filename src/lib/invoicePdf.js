@@ -105,7 +105,6 @@ const tdCell = {
 
 function InvoiceDoc({ order, items, imageSrcs, logoSrc, isRepair, disclaimer }) {
   const address     = order.deliveryAddress ?? {};
-  const civilId     = order.user?.civilId ?? order.civilId ?? "";
   const invoiceDate = new Date(order.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const invoiceNum  = order.invoiceNumber ?? order.orderNumber;
   const addressLine = buildAddressLine(address);
@@ -118,7 +117,6 @@ function InvoiceDoc({ order, items, imageSrcs, logoSrc, isRepair, disclaimer }) 
 
   const paymentRows = [
     { label: "Full Name:",       value: order.customerName },
-    { label: "Civil ID Number:", value: civilId },
     { label: "Address:",         value: addressLine },
     { label: "Phone Number:",    value: order.customerPhone },
     { label: "Email:",           value: order.customerEmail },

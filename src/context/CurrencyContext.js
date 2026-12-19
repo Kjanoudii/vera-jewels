@@ -14,7 +14,7 @@ export const CURRENCIES = [
 ];
 
 const CACHE_KEY = "vj_fx_rates";
-const CACHE_TTL = 6 * 60 * 60 * 1000;
+const CACHE_TTL = 6 * 60 * 60 * 1000; // 6 hours
 
 function loadCached() {
   try {

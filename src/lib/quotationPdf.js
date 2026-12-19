@@ -75,7 +75,6 @@ function QuotationDoc({ quotation, items, imageSrcs, logoSrc }) {
 
   const customerRows = [
     { label: "Full Name:",  value: quotation.customerName },
-    { label: "Civil ID:",   value: quotation.civilId },
     { label: "Phone:",      value: quotation.customerPhone },
     { label: "Email:",      value: quotation.customerEmail },
   ].filter((r) => r.value);

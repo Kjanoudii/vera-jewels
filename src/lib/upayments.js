@@ -56,7 +56,7 @@ export async function createCharge({
     customer: {
       uniqueId: orderNumber,
       name: customerName || "Customer",
-      email: customerEmail || "hello@verajewels.com",
+      email: customerEmail || "noreply@verajewels.com",
       mobile: customerMobile,
     },
     returnUrl,
@@ -74,6 +74,7 @@ export async function createCharge({
 
   const data = await res.json();
   if (!data?.status) throw new Error(data?.message || "uPayments charge failed");
+  // data.data.link = payment URL; track_id comes back as ?track_id= in the callback
   return data;
 }
 

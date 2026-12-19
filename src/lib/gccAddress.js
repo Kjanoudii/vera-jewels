@@ -46,6 +46,8 @@ export const NON_GCC_LAYOUT = [
   [{ key: "city", label: "City *", type: "text" }, { key: "postalCode", label: "Postal Code", type: "text" }],
 ];
 
+// Each entry = array of rows; each row = array of fields.
+// type: "select" | "text" | "textarea"
 export const ADDRESS_LAYOUT = {
   KW: [
     [{ key: "governorate", label: "Governorate *", type: "select", options: ["Kuwait City", "Hawalli", "Farwaniya", "Ahmadi", "Jahra", "Mubarak Al-Kabeer"] }],
@@ -108,6 +110,9 @@ export const FIELD_LABELS = {
   address1: "Address Line 1", address2: "Address Line 2",
 };
 
+// Profile storage:
+// - KW users: dedicated DB columns (governorate, area, block, street, house, floor, apartment, addressDetails)
+// - Non-KW users: addressDetails column stores the full address as JSON, other columns nulled
 export function parseProfileAddress(user) {
   const code = user.country || "KW";
   if (code === "KW") {
